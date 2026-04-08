@@ -1,0 +1,123 @@
+Table DEPARTMENT {
+  department_id serial [pk]
+  department_name varchar
+  description varchar
+  location varchar
+  head_of_department varchar
+}
+
+Table SPECIALIZATION {
+  specialization_id serial [pk]
+  name varchar
+  description varchar
+}
+
+Table DOCTOR {
+  doctor_id serial [pk]
+  department_id int [ref: > DEPARTMENT.department_id]
+  specialization_id int [ref: > SPECIALIZATION.specialization_id]
+  first_name varchar
+  last_name varchar
+  qualification varchar
+  phone varchar
+  email varchar
+  license_number varchar
+  consultation_fee decimal
+  is_active boolean
+}
+
+Table LAB_STAFF {
+  staff_id serial [pk]
+  full_name varchar
+  role varchar
+  phone varchar
+  email varchar
+}
+
+Table PATIENT {
+  patient_id serial [pk]
+  first_name varchar
+  last_name varchar
+  date_of_birth date
+  gender varchar
+  phone varchar
+  email varchar
+  address text
+  blood_group varchar
+  medical_history text
+  created_at timestamp
+}
+
+Table APPOINTMENT {
+  appointment_id serial [pk]
+  patient_id int [ref: > PATIENT.patient_id]
+  doctor_id int [ref: > DOCTOR.doctor_id]
+  appointment_datetime datetime
+  appointment_type varchar
+  status enum(scheduled, completed, cancelled, no_show)
+  reason_for_visit text
+  notes text
+  created_at timestamp
+}
+
+Table CONSULTATION {
+  consultation_id serial [pk]
+  appointment_id int [ref: > APPOINTMENT.appointment_id]
+  patient_id int [ref: > PATIENT.patient_id]
+  doctor_id int [ref: > DOCTOR.doctor_id]
+  consultation_datetime datetime
+  chief_complaint text
+  diagnosis text
+  treatment_plan text
+  prescription text
+  doctor_notes text
+  status enum(in_progress, completed)
+}
+
+Table DIAGNOSTIC_TEST {
+  test_id serial [pk]
+  test_name varchar
+  test_category varchar
+  description text
+  test_cost decimal
+  estimated_duration_hours int
+  is_active boolean
+}
+
+Table TEST_PRESCRIPTION {
+  prescription_id serial [pk]
+  consultation_id int [ref: > CONSULTATION.consultation_id]
+  test_id int [ref: > DIAGNOSTIC_TEST.test_id]
+  patient_id int [ref: > PATIENT.patient_id]
+  prescribed_date datetime
+  status enum(prescribed, scheduled, completed, cancelled)
+  special_instructions text
+  scheduled_datetime datetime
+}
+
+Table DIAGNOSTIC_REPORT {
+  report_id serial [pk]
+  prescription_id int [ref: > TEST_PRESCRIPTION.prescription_id]
+  patient_id int [ref: > PATIENT.patient_id]
+  conducted_by int [ref: > LAB_STAFF.staff_id]
+  test_conducted_date datetime
+  test_results text
+  observations text
+  abnormal_findings text
+  report_file_path varchar
+  status enum(pending, ready, delivered)
+  generated_at timestamp
+}
+
+Table PAYMENT {
+  payment_id serial [pk]
+  patient_id int [ref: > PATIENT.patient_id]
+  appointment_id int [ref: > APPOINTMENT.appointment_id]
+  consultation_id int [ref: > CONSULTATION.consultation_id]
+  amount decimal
+  payment_type enum(consultation, test, full_bill)
+  payment_method varchar
+  status enum(pending, completed, failed, refunded)
+  payment_date datetime
+  transaction_id varchar
+}
